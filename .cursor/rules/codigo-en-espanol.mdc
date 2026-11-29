@@ -1,0 +1,87 @@
+---
+description: Todo el código del proyecto (incluidas las clases) debe estar en español
+alwaysApply: true
+---
+
+# Código en español (incluye clases)
+
+Todo lo del repo se escribe en **español** para poder entenderlo. Esto incluye **obligatoriamente los nombres de clases**.
+
+## Obligatorio en español
+
+- **Clases** (`UsuariosService`, `UsuariosController`, `UsuariosDao`, `FormularioInicioSesion`, …)
+- Interfaces y types de dominio (`IUsuariosDao`, `UsuarioModelo`, `EstadoAccionAutenticacion`)
+- Variables, funciones, métodos, constantes de dominio
+- Comentarios y JSDoc
+- Mensajes de error / validación / logs legibles
+- Textos de UI
+- Archivos y carpetas de dominio (`usuarios.service.ts`, `modules/usuarios/`)
+- Apps del monorepo en la **raíz**: **`backend/`** y **`frontend/`** (no `apps/`, no `api` / `web`)
+- Documentación del proyecto
+
+```ts
+// ❌ MAL — clase en inglés
+export class UsersService {
+  async getMe(userId: string) {}
+}
+
+// ✅ BIEN — clase y miembros en español
+export class UsuariosService {
+  async obtenerYo(idUsuario: string) {}
+}
+```
+
+```ts
+// ❌ MAL — dominio de negocio en inglés
+export class UsersService {}
+export class UserMapper {}
+export class MeResponseDto {}
+
+// ✅ BIEN
+export class UsuariosService {}
+export class UsuarioMapper {}
+export class YoRespuestaDto {}
+```
+
+```ts
+// ✅ BIEN — health check es término técnico (NO traducir a "Salud")
+export class HealthModule {}
+export class HealthController {}
+export class HealthService {}
+```
+
+## Sufijos técnicos permitidos (dominio en español)
+
+| Rol | Ejemplo correcto |
+|-----|------------------|
+| Module | `UsuariosModule`, `AutenticacionModule`, `HealthModule` |
+| Controller | `UsuariosController` |
+| Service | `UsuariosService` |
+| Dao | `UsuariosDao` |
+| Dto | `YoRespuestaDto` |
+| Mapper | `UsuarioMapper` |
+| Guard | `AutenticacionSupabaseGuard` |
+| Filter | `FiltroExcepcionesHttp` |
+| Model / Modelo | `UsuarioModelo` |
+| Health | `HealthModule` / `HealthController` / `HealthService` (nunca `Salud*`) |
+
+Dominio de negocio → español. Infra conocida (`health`, `dao`, `dto`, `guards`) → se deja.
+
+## Excepciones (solo estas)
+
+- APIs del framework/librería: `useState`, `Injectable`, `CanActivate`, `createClient`
+- Archivos reservados del framework: `page.tsx`, `layout.tsx`, `main.ts`, `middleware.ts`, `vercel.ts`
+- **Carpetas de capa** técnicas: `dao/`, `dto/`, `guards/`, `config/`, `common/`, `health/` (health check; nunca `salud/`)
+- Paquetes npm e imports de terceros
+- Variables de entorno ya fijadas (`NEXT_PUBLIC_SUPABASE_URL`, …)
+- Rutas HTTP ya expuestas (`/health`, `/users/me`) si no se acuerda cambiarlas
+
+## Dao / SOLID
+
+Skill `you-english-architecture`: capas intactas; **clases y símbolos de dominio en español** (`USUARIOS_DAO`, `IUsuariosDao`, `UsuariosDao`).
+
+## Al implementar o renombrar
+
+1. Anunciar distribución con **nombres de clase en español**.
+2. No mezclar inglés/español en el mismo módulo.
+3. Al tocar código en inglés: **renombrar clases, archivos e imports** al español en el mismo cambio.
