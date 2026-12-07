@@ -4,6 +4,9 @@ import { AutenticacionModule } from './auth/autenticacion.module';
 import configuration from './config/configuration';
 import { validarEntorno } from './config/env.validation';
 import { HealthModule } from './modules/health/health.module';
+import { MazosModule } from './modules/mazos/mazos.module';
+import { PermisosModule } from './modules/permisos/permisos.module';
+import { TarjetasModule } from './modules/tarjetas/tarjetas.module';
 import { UsuariosModule } from './modules/usuarios/usuarios.module';
 
 @Module({
@@ -16,6 +19,9 @@ import { UsuariosModule } from './modules/usuarios/usuarios.module';
     }),
     AutenticacionModule,
     HealthModule,
+    MazosModule,
+    PermisosModule,
+    TarjetasModule,
     UsuariosModule,
   ],
 })

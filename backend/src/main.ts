@@ -9,7 +9,7 @@ async function arrancar() {
   const config = app.get(ConfigService);
 
   app.enableCors({
-    origin: config.get<string>('corsOrigin'),
+    origin: config.get<string | string[]>('corsOrigin'),
     credentials: true,
   });
   app.useGlobalPipes(

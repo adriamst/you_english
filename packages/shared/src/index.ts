@@ -1,1 +1,17 @@
 export type { RespuestaYo } from './types/respuesta-yo';
+export {
+  PERMISO_GESTIONAR_PERMISOS,
+  PERMISO_VER_CONFIGURACIONES,
+} from './types/permisos';
+export type {
+  PermisoCatalogo,
+  RespuestaAdministracionPermisos,
+  RespuestaMisPermisos,
+  UsuarioConPermisos,
+} from './types/permisos';
+export type {
+  CalidadRepaso,
+  Mazo,
+  MazoResumen,
+  Tarjeta,
+} from './types/tarjetas';

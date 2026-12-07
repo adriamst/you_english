@@ -6,6 +6,16 @@ type OpcionesPeticion = {
   body?: unknown;
 };
 
+export class ErrorApi extends Error {
+  constructor(
+    mensaje: string,
+    readonly estado: number,
+  ) {
+    super(mensaje);
+    this.name = 'ErrorApi';
+  }
+}
+
 export async function peticionApi<T>(
   ruta: string,
   opciones: OpcionesPeticion = {},
@@ -26,11 +36,19 @@ export async function peticionApi<T>(
 
   if (!respuesta.ok) {
     const cuerpoError = (await respuesta.json().catch(() => null)) as {
-      message?: string;
+      message?: string | string[];
     } | null;
-    throw new Error(
-      cuerpoError?.message ?? `Error de API ${respuesta.status}`,
+    const mensaje = Array.isArray(cuerpoError?.message)
+      ? cuerpoError.message.join('. ')
+      : cuerpoError?.message;
+    throw new ErrorApi(
+      mensaje ?? `Error de API ${respuesta.status}`,
+      respuesta.status,
     );
+  }
+
+  if (respuesta.status === 204) {
+    return undefined as T;
   }
 
   return respuesta.json() as Promise<T>;
