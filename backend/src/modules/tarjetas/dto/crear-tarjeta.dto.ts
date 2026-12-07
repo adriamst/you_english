@@ -1,20 +1,21 @@
 import { Transform } from 'class-transformer';
-import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
 function recortar({ value }: { value: unknown }): unknown {
   return typeof value === 'string' ? value.trim() : value;
 }
 
+/** Campos de texto del formulario multipart; la foto llega aparte (campo "imagen"). */
 export class CrearTarjetaDto {
   @Transform(recortar)
-  @IsString({ message: 'El frente debe ser texto' })
-  @IsNotEmpty({ message: 'El frente es obligatorio' })
-  @MaxLength(1000, { message: 'El frente admite máximo 1000 caracteres' })
-  frente!: string;
+  @IsString({ message: 'El nombre debe ser texto' })
+  @IsNotEmpty({ message: 'El nombre es obligatorio' })
+  @MaxLength(80, { message: 'El nombre admite máximo 80 caracteres' })
+  nombre!: string;
 
+  @IsOptional()
   @Transform(recortar)
-  @IsString({ message: 'El reverso debe ser texto' })
-  @IsNotEmpty({ message: 'El reverso es obligatorio' })
-  @MaxLength(1000, { message: 'El reverso admite máximo 1000 caracteres' })
-  reverso!: string;
+  @IsString({ message: 'El significado debe ser texto' })
+  @MaxLength(300, { message: 'El significado admite máximo 300 caracteres' })
+  significado?: string;
 }

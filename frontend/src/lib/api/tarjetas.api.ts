@@ -22,12 +22,19 @@ export function listarTarjetasPendientes(
 export function crearTarjeta(
   tokenAcceso: string,
   idMazo: string,
-  datos: { frente: string; reverso: string },
+  datos: { nombre: string; significado?: string; imagen: File },
 ): Promise<Tarjeta> {
+  const formulario = new FormData();
+  formulario.set('nombre', datos.nombre);
+  if (datos.significado) {
+    formulario.set('significado', datos.significado);
+  }
+  formulario.set('imagen', datos.imagen, datos.imagen.name);
+
   return peticionApi<Tarjeta>(`/mazos/${idMazo}/tarjetas`, {
     method: 'POST',
     token: tokenAcceso,
-    body: datos,
+    formulario,
   });
 }
 

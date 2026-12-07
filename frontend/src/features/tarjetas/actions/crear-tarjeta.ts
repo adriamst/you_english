@@ -17,17 +17,22 @@ export async function accionCrearTarjeta(
 
   const parseado = esquemaCrearTarjeta.safeParse({
     idMazo: formData.get('idMazo'),
-    frente: formData.get('frente'),
-    reverso: formData.get('reverso'),
+    nombre: formData.get('nombre'),
+    significado: formData.get('significado') || undefined,
+    imagen: formData.get('imagen'),
   });
   if (!parseado.success) {
     return { error: parseado.error.issues[0]?.message ?? 'Datos inválidos' };
   }
 
-  const { idMazo, frente, reverso } = parseado.data;
+  const { idMazo, nombre, significado, imagen } = parseado.data;
 
   try {
-    await crearTarjeta(sesion.tokenAcceso, idMazo, { frente, reverso });
+    await crearTarjeta(sesion.tokenAcceso, idMazo, {
+      nombre,
+      significado: significado || undefined,
+      imagen,
+    });
   } catch (error) {
     return { error: mensajeDeError(error, 'No se pudo crear la tarjeta') };
   }

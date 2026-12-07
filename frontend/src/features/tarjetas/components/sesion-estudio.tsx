@@ -8,8 +8,9 @@ import { accionRegistrarRepaso } from '../actions/registrar-repaso';
 
 export type TarjetaEstudio = {
   id: string;
-  frente: string;
-  reverso: string;
+  nombre: string;
+  significado: string | null;
+  imagenUrl: string | null;
 };
 
 type Props = {
@@ -131,9 +132,9 @@ export function SesionEstudio({ idMazo, nombreMazo, tarjetas }: Props) {
           tarjetas nuevas.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <EnlaceBoton href={`/tarjetas/${idMazo}`}>Ver el mazo</EnlaceBoton>
+          <EnlaceBoton href={`/tarjetas/${idMazo}`}>Ver el tema</EnlaceBoton>
           <EnlaceBoton href="/tarjetas" variante="secundario">
-            Mis mazos
+            Mis temas
           </EnlaceBoton>
         </div>
       </div>
@@ -155,7 +156,7 @@ export function SesionEstudio({ idMazo, nombreMazo, tarjetas }: Props) {
             Seguir estudiando
           </EnlaceBoton>
           <EnlaceBoton href="/tarjetas" variante="secundario">
-            Mis mazos
+            Mis temas
           </EnlaceBoton>
         </div>
       </div>
@@ -189,27 +190,47 @@ export function SesionEstudio({ idMazo, nombreMazo, tarjetas }: Props) {
       </div>
 
       <section
-        className="flex min-h-72 flex-col justify-center gap-6 rounded-2xl border border-stone-200 bg-white p-8 text-center shadow-sm"
+        className="flex flex-col items-center gap-5 rounded-2xl border border-stone-200 bg-white p-6 text-center shadow-sm"
         aria-live="polite"
       >
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
-            Frente
+        {actual.imagenUrl ? (
+          <button
+            type="button"
+            onClick={() => setMostrarReverso(true)}
+            disabled={mostrarReverso}
+            aria-label="Mostrar respuesta"
+            className="block w-full max-w-md overflow-hidden rounded-xl border border-stone-200 bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 enabled:cursor-pointer"
+          >
+            {/* URL firmada de Storage, ya reducida por el backend. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={actual.imagenUrl}
+              alt={mostrarReverso ? `Foto de ${actual.nombre}` : 'Foto de la tarjeta'}
+              className="aspect-[4/3] w-full object-cover"
+              draggable={false}
+            />
+          </button>
+        ) : (
+          <p className="whitespace-pre-wrap text-2xl font-semibold text-stone-900">
+            {actual.nombre}
           </p>
-          <p className="mt-2 whitespace-pre-wrap text-2xl font-semibold text-stone-900">
-            {actual.frente}
-          </p>
-        </div>
+        )}
 
         {mostrarReverso ? (
-          <div className="border-t border-stone-200 pt-6">
-            <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
-              Reverso
-            </p>
-            <p className="mt-2 whitespace-pre-wrap text-2xl text-teal-800">
-              {actual.reverso}
-            </p>
+          <div className="w-full border-t border-stone-200 pt-5">
+            {actual.imagenUrl ? (
+              <p className="text-3xl font-semibold text-teal-800">
+                {actual.nombre}
+              </p>
+            ) : null}
+            {actual.significado ? (
+              <p className="mt-2 whitespace-pre-wrap text-lg text-stone-700">
+                {actual.significado}
+              </p>
+            ) : null}
           </div>
+        ) : actual.imagenUrl ? (
+          <p className="text-sm text-stone-500">¿Cómo se dice en inglés?</p>
         ) : null}
       </section>
 

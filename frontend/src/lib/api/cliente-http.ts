@@ -4,6 +4,8 @@ type OpcionesPeticion = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   token?: string;
   body?: unknown;
+  /** Para subir archivos (multipart). Si se indica, se ignora `body`. */
+  formulario?: FormData;
 };
 
 export class ErrorApi extends Error {
@@ -20,9 +22,11 @@ export async function peticionApi<T>(
   ruta: string,
   opciones: OpcionesPeticion = {},
 ): Promise<T> {
-  const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-  };
+  const headers: HeadersInit = {};
+  // En multipart el navegador/undici pone el Content-Type con su boundary.
+  if (!opciones.formulario) {
+    headers['Content-Type'] = 'application/json';
+  }
   if (opciones.token) {
     headers.Authorization = `Bearer ${opciones.token}`;
   }
@@ -30,7 +34,11 @@ export async function peticionApi<T>(
   const respuesta = await fetch(`${entorno.apiUrl}${ruta}`, {
     method: opciones.method ?? 'GET',
     headers,
-    body: opciones.body ? JSON.stringify(opciones.body) : undefined,
+    body: opciones.formulario
+      ? opciones.formulario
+      : opciones.body
+        ? JSON.stringify(opciones.body)
+        : undefined,
     cache: 'no-store',
   });
 

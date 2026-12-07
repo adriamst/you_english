@@ -1,8 +1,10 @@
 export class TarjetaRespuestaDto {
   id!: string;
   idMazo!: string;
-  frente!: string;
-  reverso!: string;
+  nombre!: string;
+  significado!: string | null;
+  /** URL lista para mostrar (firmada y temporal, o ruta estática). null si no tiene foto. */
+  imagenUrl!: string | null;
   repeticiones!: number;
   intervaloDias!: number;
   proximaRevision!: string;

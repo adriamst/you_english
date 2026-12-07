@@ -13,5 +13,6 @@ export type {
   CalidadRepaso,
   Mazo,
   MazoResumen,
+  TemaEjemplo,
   Tarjeta,
 } from './types/tarjetas';

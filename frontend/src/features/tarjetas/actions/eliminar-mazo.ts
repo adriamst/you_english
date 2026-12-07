@@ -14,7 +14,7 @@ export async function accionEliminarMazo(formData: FormData): Promise<void> {
 
   const parseado = esquemaIdMazo.safeParse({ idMazo: formData.get('idMazo') });
   if (!parseado.success) {
-    throw new Error('Mazo inválido');
+    throw new Error('Tema inválido');
   }
 
   await eliminarMazo(sesion.tokenAcceso, parseado.data.idMazo);

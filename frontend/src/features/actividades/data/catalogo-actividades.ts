@@ -19,7 +19,7 @@ export const CATALOGO_ACTIVIDADES: Actividad[] = [
     id: 'tarjetas',
     titulo: 'Tarjetas Anki',
     descripcion:
-      'Crea mazos con tus propias palabras y frases. La repetición espaciada te las muestra justo cuando estás por olvidarlas.',
+      'Crea temas (Hogar, Comida…) con tarjetas de foto, nombre y significado. La repetición espaciada te las muestra justo cuando estás por olvidarlas.',
     icono: 'tarjetas',
     href: '/tarjetas',
     estado: 'disponible',

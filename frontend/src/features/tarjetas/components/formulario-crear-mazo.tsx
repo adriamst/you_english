@@ -19,18 +19,18 @@ export function FormularioCrearMazo() {
       action={accionFormulario}
       className="flex flex-col gap-4 rounded-xl border border-stone-200 bg-white p-5"
     >
-      <h2 className="text-lg font-semibold text-stone-900">Nuevo mazo</h2>
+      <h2 className="text-lg font-semibold text-stone-900">Nuevo tema</h2>
       <Entrada
         etiqueta="Nombre"
         name="nombre"
-        placeholder="Ej. Verbos irregulares"
+        placeholder="Ej. Hogar"
         maxLength={80}
         required
       />
       <Entrada
         etiqueta="Descripción (opcional)"
         name="descripcion"
-        placeholder="Ej. Los 50 más usados"
+        placeholder="Ej. Cosas que hay en casa"
         maxLength={300}
       />
       {estado.error ? (
@@ -44,7 +44,7 @@ export function FormularioCrearMazo() {
         </p>
       ) : null}
       <Boton type="submit" disabled={pendiente} className="self-start">
-        {pendiente ? 'Creando…' : 'Crear mazo'}
+        {pendiente ? 'Creando…' : 'Crear tema'}
       </Boton>
     </form>
   );

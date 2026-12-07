@@ -29,7 +29,11 @@ export class FiltroExcepcionesHttp implements ExceptionFilter {
 
     response.status(status).json({
       statusCode: status,
-      message,
+      // multer responde "File too large" en inglés cuando se pasa del límite.
+      message:
+        status === HttpStatus.PAYLOAD_TOO_LARGE
+          ? 'El archivo es demasiado grande (máximo 4 MB)'
+          : message,
       timestamp: new Date().toISOString(),
     });
   }

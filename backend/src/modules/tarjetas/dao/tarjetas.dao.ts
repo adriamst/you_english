@@ -1,6 +1,7 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { DatosNuevaTarjetaModelo } from '../models/datos-nueva-tarjeta.model';
 import { ProgramacionTarjetaModelo } from '../models/programacion-tarjeta.model';
 import { TarjetaModelo } from '../models/tarjeta.model';
 import { ITarjetasDao } from './tarjetas.dao.interface';
@@ -8,8 +9,9 @@ import { ITarjetasDao } from './tarjetas.dao.interface';
 type FilaTarjeta = {
   id: string;
   id_mazo: string;
-  frente: string;
-  reverso: string;
+  nombre: string;
+  significado: string | null;
+  imagen_ruta: string | null;
   facilidad: number | string;
   intervalo_dias: number;
   repeticiones: number;
@@ -18,20 +20,30 @@ type FilaTarjeta = {
 };
 
 const COLUMNAS_TARJETA =
-  'id, id_mazo, frente, reverso, facilidad, intervalo_dias, repeticiones, proxima_revision, creado_en';
+  'id, id_mazo, nombre, significado, imagen_ruta, facilidad, intervalo_dias, repeticiones, proxima_revision, creado_en';
 
 function aModelo(fila: FilaTarjeta): TarjetaModelo {
   return new TarjetaModelo(
     fila.id,
     fila.id_mazo,
-    fila.frente,
-    fila.reverso,
+    fila.nombre,
+    fila.significado,
+    fila.imagen_ruta,
     Number(fila.facilidad),
     fila.intervalo_dias,
     fila.repeticiones,
     fila.proxima_revision,
     fila.creado_en,
   );
+}
+
+function aFilaNueva(idMazo: string, datos: DatosNuevaTarjetaModelo) {
+  return {
+    id_mazo: idMazo,
+    nombre: datos.nombre,
+    significado: datos.significado,
+    imagen_ruta: datos.imagenRuta,
+  };
 }
 
 @Injectable()
@@ -103,12 +115,11 @@ export class TarjetasDao implements ITarjetasDao {
 
   async crear(
     idMazo: string,
-    frente: string,
-    reverso: string,
+    datos: DatosNuevaTarjetaModelo,
   ): Promise<TarjetaModelo> {
     const { data, error } = await this.cliente
       .from('tarjetas')
-      .insert({ id_mazo: idMazo, frente, reverso })
+      .insert(aFilaNueva(idMazo, datos))
       .select(COLUMNAS_TARJETA)
       .single<FilaTarjeta>();
 
@@ -116,6 +127,25 @@ export class TarjetasDao implements ITarjetasDao {
       throw new InternalServerErrorException('No se pudo crear la tarjeta');
     }
     return aModelo(data);
+  }
+
+  async crearVarias(
+    idMazo: string,
+    datos: DatosNuevaTarjetaModelo[],
+  ): Promise<TarjetaModelo[]> {
+    if (datos.length === 0) {
+      return [];
+    }
+    const { data, error } = await this.cliente
+      .from('tarjetas')
+      .insert(datos.map((d) => aFilaNueva(idMazo, d)))
+      .select(COLUMNAS_TARJETA)
+      .returns<FilaTarjeta[]>();
+
+    if (error) {
+      throw new InternalServerErrorException('No se pudieron crear las tarjetas');
+    }
+    return (data ?? []).map(aModelo);
   }
 
   async eliminarDeMazo(idMazo: string, idTarjeta: string): Promise<boolean> {

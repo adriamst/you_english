@@ -15,9 +15,9 @@ export function ListaMazos({ mazos }: Props) {
   if (mazos.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-stone-300 bg-white p-8 text-center">
-        <p className="font-medium text-stone-900">Todavía no tienes mazos</p>
+        <p className="font-medium text-stone-900">Todavía no tienes temas</p>
         <p className="mt-1 text-sm text-stone-600">
-          Crea tu primer mazo con el formulario y empieza a agregar tarjetas.
+          Crea tu primer tema (por ejemplo «Hogar») o agrega uno de los temas de ejemplo.
         </p>
       </div>
     );
@@ -70,13 +70,13 @@ export function ListaMazos({ mazos }: Props) {
               href={`/tarjetas/${mazo.id}`}
               variante={mazo.pendientes > 0 ? 'secundario' : 'primario'}
             >
-              {mazo.totalTarjetas === 0 ? 'Agregar tarjetas' : 'Abrir mazo'}
+              {mazo.totalTarjetas === 0 ? 'Agregar tarjetas' : 'Abrir tema'}
             </EnlaceBoton>
             <BotonEliminarConConfirmacion
               accion={accionEliminarMazo}
               campos={{ idMazo: mazo.id }}
-              mensajeConfirmacion={`¿Eliminar el mazo "${mazo.nombre}" y todas sus tarjetas?`}
-              etiquetaAccesible={`Eliminar el mazo ${mazo.nombre}`}
+              mensajeConfirmacion={`¿Eliminar el tema "${mazo.nombre}" y todas sus tarjetas?`}
+              etiquetaAccesible={`Eliminar el tema ${mazo.nombre}`}
             />
           </div>
         </li>

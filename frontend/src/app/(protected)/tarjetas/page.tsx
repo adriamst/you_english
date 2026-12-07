@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation';
 import { FormularioCrearMazo } from '@/features/tarjetas/components/formulario-crear-mazo';
 import { ListaMazos } from '@/features/tarjetas/components/lista-mazos';
+import { SeccionEjemplos } from '@/features/tarjetas/components/seccion-ejemplos';
+import { listarTemasEjemplo } from '@/lib/api/ejemplos.api';
 import { listarMazos } from '@/lib/api/mazos.api';
 import { obtenerSesion } from '@/lib/supabase/sesion';
 
@@ -10,7 +12,10 @@ export default async function PaginaTarjetas() {
     redirect('/login');
   }
 
-  const mazos = await listarMazos(sesion.tokenAcceso);
+  const [mazos, ejemplos] = await Promise.all([
+    listarMazos(sesion.tokenAcceso),
+    listarTemasEjemplo(sesion.tokenAcceso),
+  ]);
   const totalPendientes = mazos.reduce((suma, mazo) => suma + mazo.pendientes, 0);
 
   return (
@@ -22,18 +27,20 @@ export default async function PaginaTarjetas() {
         <p className="mt-2 text-stone-600">
           {totalPendientes > 0
             ? `Tienes ${totalPendientes} ${totalPendientes === 1 ? 'tarjeta' : 'tarjetas'} por repasar hoy.`
-            : 'Organiza tu vocabulario en mazos y repásalo con repetición espaciada.'}
+            : 'Crea temas (Hogar, Comida…), agrega tarjetas con foto y repásalas con repetición espaciada.'}
         </p>
       </header>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <section aria-label="Mis mazos">
+        <section aria-label="Mis temas">
           <ListaMazos mazos={mazos} />
         </section>
         <aside>
           <FormularioCrearMazo />
         </aside>
       </div>
+
+      <SeccionEjemplos temas={ejemplos} />
     </main>
   );
 }

@@ -43,7 +43,7 @@ export default async function PaginaMazo({ params }: Props) {
         href="/tarjetas"
         className="text-sm font-medium text-teal-800 underline underline-offset-2"
       >
-        ← Mis mazos
+        ← Mis temas
       </Link>
 
       <header className="mt-4 flex flex-wrap items-start justify-between gap-4">
@@ -68,15 +68,15 @@ export default async function PaginaMazo({ params }: Props) {
           <BotonEliminarConConfirmacion
             accion={accionEliminarMazo}
             campos={{ idMazo: mazo.id }}
-            mensajeConfirmacion={`¿Eliminar el mazo "${mazo.nombre}" y todas sus tarjetas?`}
-            etiqueta="Eliminar mazo"
+            mensajeConfirmacion={`¿Eliminar el tema "${mazo.nombre}" y todas sus tarjetas?`}
+            etiqueta="Eliminar tema"
           />
         </div>
       </header>
 
       <div className="mt-8 flex flex-col gap-8">
         <FormularioCrearTarjeta idMazo={mazo.id} />
-        <section aria-label="Tarjetas del mazo" className="flex flex-col gap-3">
+        <section aria-label="Tarjetas del tema" className="flex flex-col gap-3">
           <h2 className="text-lg font-semibold text-stone-900">Tarjetas</h2>
           <ListaTarjetas idMazo={mazo.id} tarjetas={tarjetas} />
         </section>

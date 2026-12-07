@@ -1,3 +1,4 @@
+import { DatosNuevaTarjetaModelo } from '../models/datos-nueva-tarjeta.model';
 import { ProgramacionTarjetaModelo } from '../models/programacion-tarjeta.model';
 import { TarjetaModelo } from '../models/tarjeta.model';
 
@@ -12,7 +13,11 @@ export interface ITarjetasDao {
     limite: number,
   ): Promise<TarjetaModelo[]>;
   buscarEnMazo(idMazo: string, idTarjeta: string): Promise<TarjetaModelo | null>;
-  crear(idMazo: string, frente: string, reverso: string): Promise<TarjetaModelo>;
+  crear(idMazo: string, datos: DatosNuevaTarjetaModelo): Promise<TarjetaModelo>;
+  crearVarias(
+    idMazo: string,
+    datos: DatosNuevaTarjetaModelo[],
+  ): Promise<TarjetaModelo[]>;
   /** Devuelve true si la tarjeta existía en ese mazo. */
   eliminarDeMazo(idMazo: string, idTarjeta: string): Promise<boolean>;
   guardarProgramacion(

@@ -29,9 +29,9 @@ export async function accionCrearMazo(
       descripcion: parseado.data.descripcion || undefined,
     });
   } catch (error) {
-    return { error: mensajeDeError(error, 'No se pudo crear el mazo') };
+    return { error: mensajeDeError(error, 'No se pudo crear el tema') };
   }
 
   revalidatePath('/tarjetas');
-  return { success: 'Mazo creado' };
+  return { success: 'Tema creado' };
 }

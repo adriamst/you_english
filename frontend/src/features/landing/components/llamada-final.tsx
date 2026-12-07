@@ -15,7 +15,7 @@ export function LlamadaFinal({ haySesion }: Props) {
           <p className="mt-2 max-w-xl text-teal-50">
             {haySesion
               ? 'Tus actividades te esperan en tu panel.'
-              : 'Crea tu cuenta y arma tu primer mazo de tarjetas en minutos.'}
+              : 'Crea tu cuenta y arma tu primer tema de tarjetas con fotos en minutos.'}
           </p>
         </div>
         <BotonesAcceso haySesion={haySesion} sobreFondoOscuro />

@@ -47,10 +47,11 @@ export default async function PaginaEstudiar({ params }: Props) {
       <SesionEstudio
         idMazo={mazo.id}
         nombreMazo={mazo.nombre}
-        tarjetas={pendientes.map(({ id, frente, reverso }) => ({
+        tarjetas={pendientes.map(({ id, nombre, significado, imagenUrl }) => ({
           id,
-          frente,
-          reverso,
+          nombre,
+          significado,
+          imagenUrl,
         }))}
       />
     </main>
