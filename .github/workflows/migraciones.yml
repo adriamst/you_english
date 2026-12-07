@@ -1,0 +1,58 @@
+name: Migraciones de base de datos
+
+# Comprueba que las migraciones de supabase/migrations se aplican limpias,
+# son idempotentes, no pierden datos y dejan el esquema y la RLS como se espera.
+
+on:
+  pull_request:
+    paths:
+      - "supabase/**"
+      - "scripts/migraciones/**"
+      - ".github/workflows/migraciones.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/**"
+      - "scripts/migraciones/**"
+      - ".github/workflows/migraciones.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migraciones-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar-migraciones:
+    name: Verificar migraciones
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # Postgres desechable; el script le carga un Supabase simulado (supabase/ci).
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Comprobar cliente psql
+        run: psql --version
+
+      - name: Verificar migraciones
+        run: bash scripts/migraciones/verificar-migraciones.sh
