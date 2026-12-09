@@ -22,4 +22,7 @@ export default () => ({
     jwtSecret: process.env.SUPABASE_JWT_SECRET ?? '',
     serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? '',
   },
+  youtube: {
+    apiKey: process.env.YOUTUBE_API_KEY ?? '',
+  },
 });

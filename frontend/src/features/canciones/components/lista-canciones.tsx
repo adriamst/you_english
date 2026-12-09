@@ -4,10 +4,15 @@ import { EnlaceBoton } from '@/components/ui/enlace-boton';
 
 type Props = {
   canciones: CancionResumen[];
+  /** Si hay búsqueda activa y 0 resultados, el mensaje lo pone la página. */
+  consultaActiva?: string;
 };
 
-export function ListaCanciones({ canciones }: Props) {
+export function ListaCanciones({ canciones, consultaActiva = '' }: Props) {
   if (canciones.length === 0) {
+    if (consultaActiva) {
+      return null;
+    }
     return (
       <p className="rounded-lg border border-dashed border-stone-300 bg-stone-50 px-4 py-8 text-center text-stone-600">
         Aún no hay canciones en el catálogo. Cuando se carguen en la base de

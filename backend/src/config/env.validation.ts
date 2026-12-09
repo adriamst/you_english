@@ -30,6 +30,11 @@ class VariablesEntorno {
   @IsString()
   @IsOptional()
   PORT?: string;
+
+  /** Opcional: si falta, al importar hay que pegar la URL de YouTube. */
+  @IsString()
+  @IsOptional()
+  YOUTUBE_API_KEY?: string;
 }
 
 export function validarEntorno(config: Record<string, unknown>) {

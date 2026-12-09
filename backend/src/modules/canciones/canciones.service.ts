@@ -4,20 +4,28 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { ClienteLrclib } from './clientes/cliente-lrclib';
+import { ClienteYoutube } from './clientes/cliente-youtube';
 import {
   DIFICULTADES_CANCION,
   DificultadCancion,
   PORCENTAJE_HUECOS,
 } from './constants/dificultades-cancion.constants';
 import { CANCIONES_DAO, ICancionesDao } from './dao/canciones.dao.interface';
+import { CancionExternaRespuestaDto } from './dto/cancion-externa-respuesta.dto';
 import {
   CancionPartidaRespuestaDto,
   CancionResumenRespuestaDto,
   ResultadoCancionRespuestaDto,
 } from './dto/cancion-respuesta.dto';
 import { GuardarResultadoCancionDto } from './dto/guardar-resultado-cancion.dto';
+import { ImportarCancionDto } from './dto/importar-cancion.dto';
 import { CancionMapper } from './mappers/cancion.mapper';
 import { LetraCancionModelo } from './models/letra-cancion.model';
+import {
+  extraerYoutubeId,
+  parsearLrcALetra,
+} from './utilidades/parsear-lrc';
 
 type IndicePalabra = { indiceLinea: number; indicePalabra: number };
 
@@ -25,11 +33,91 @@ type IndicePalabra = { indiceLinea: number; indicePalabra: number };
 export class CancionesService {
   constructor(
     @Inject(CANCIONES_DAO) private readonly cancionesDao: ICancionesDao,
+    private readonly clienteLrclib: ClienteLrclib,
+    private readonly clienteYoutube: ClienteYoutube,
   ) {}
 
-  async listar(): Promise<CancionResumenRespuestaDto[]> {
-    const canciones = await this.cancionesDao.listarActivas();
+  async listar(
+    textoBusqueda?: string,
+  ): Promise<CancionResumenRespuestaDto[]> {
+    const q = textoBusqueda?.trim().slice(0, 80) || null;
+    const canciones = await this.cancionesDao.listarActivas(q);
     return canciones.map((c) => CancionMapper.aResumenDto(c));
+  }
+
+  async buscarExternas(
+    textoBusqueda: string | undefined,
+  ): Promise<CancionExternaRespuestaDto[]> {
+    const q = textoBusqueda?.trim().slice(0, 80);
+    if (!q || q.length < 2) {
+      throw new BadRequestException(
+        'Escribe al menos 2 caracteres para buscar en línea',
+      );
+    }
+
+    const resultados = await this.clienteLrclib.buscar(q);
+    const requiereManual = !this.clienteYoutube.tieneApiKey();
+
+    return resultados.slice(0, 12).map((r) => ({
+      idLrclib: r.id,
+      titulo: r.trackName,
+      artista: r.artistName,
+      album: r.albumName,
+      duracionSegundos: Math.round(r.duration),
+      youtubeIdSugerido: null,
+      requiereYoutubeManual: requiereManual,
+    }));
+  }
+
+  async importar(
+    cuerpo: ImportarCancionDto,
+  ): Promise<CancionResumenRespuestaDto> {
+    const detalle = await this.clienteLrclib.obtenerPorId(cuerpo.idLrclib);
+    if (detalle.instrumental || !detalle.syncedLyrics?.trim()) {
+      throw new BadRequestException(
+        'Esa pista no tiene letra sincronizada usable',
+      );
+    }
+
+    let youtubeId =
+      (cuerpo.youtubeUrlOId
+        ? extraerYoutubeId(cuerpo.youtubeUrlOId)
+        : null) ?? null;
+
+    if (!youtubeId) {
+      youtubeId = await this.clienteYoutube.buscarVideoId(
+        detalle.artistName,
+        detalle.trackName,
+      );
+    }
+
+    if (!youtubeId) {
+      throw new BadRequestException(
+        this.clienteYoutube.tieneApiKey()
+          ? 'YouTube no devolvió un vídeo para esta canción; prueba pegando un enlace'
+          : 'Configura YOUTUBE_API_KEY o pega un enlace/ID de YouTube',
+      );
+    }
+
+    const existente =
+      await this.cancionesDao.buscarActivaPorYoutubeId(youtubeId);
+    if (existente) {
+      return CancionMapper.aResumenDto(existente);
+    }
+
+    const letra = parsearLrcALetra(detalle.syncedLyrics);
+    if (letra.lineas.length === 0) {
+      throw new BadRequestException('No se pudo interpretar la letra LRC');
+    }
+
+    const creada = await this.cancionesDao.crear({
+      titulo: detalle.trackName.slice(0, 120),
+      artista: detalle.artistName.slice(0, 120),
+      youtubeId,
+      idioma: 'en',
+      letra,
+    });
+    return CancionMapper.aResumenDto(creada);
   }
 
   async obtenerPartida(

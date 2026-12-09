@@ -17,6 +17,7 @@ export type {
   Tarjeta,
 } from './types/tarjetas';
 export type {
+  CancionExterna,
   CancionPartida,
   CancionResumen,
   DificultadCancion,

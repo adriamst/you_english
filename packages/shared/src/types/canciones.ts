@@ -45,3 +45,14 @@ export type ResultadoCancion = {
   completada: boolean;
   creadoEn: string;
 };
+
+/** Resultado de búsqueda en LRCLIB (aún no en el catálogo). */
+export type CancionExterna = {
+  idLrclib: number;
+  titulo: string;
+  artista: string;
+  album: string;
+  duracionSegundos: number;
+  youtubeIdSugerido: string | null;
+  requiereYoutubeManual: boolean;
+};
