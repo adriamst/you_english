@@ -3,7 +3,12 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { entorno } from '@/config/env';
 
 const PREFIJOS_AUTENTICACION = ['/login', '/register'];
-const PREFIJOS_PROTEGIDOS = ['/dashboard', '/tarjetas', '/configuraciones'];
+const PREFIJOS_PROTEGIDOS = [
+  '/dashboard',
+  '/tarjetas',
+  '/canciones',
+  '/configuraciones',
+];
 
 function empiezaPor(ruta: string, prefijos: string[]): boolean {
   return prefijos.some(

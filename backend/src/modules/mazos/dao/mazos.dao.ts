@@ -1,4 +1,8 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { MazoResumenModelo } from '../models/mazo-resumen.model';
@@ -30,6 +34,7 @@ function aModelo(fila: FilaMazo): MazoModelo {
 @Injectable()
 export class MazosDao implements IMazosDao {
   private readonly cliente: SupabaseClient;
+  private readonly logger = new Logger(MazosDao.name);
 
   constructor(private readonly configService: ConfigService) {
     const url = this.configService.getOrThrow<string>('supabase.url');
@@ -52,6 +57,9 @@ export class MazosDao implements IMazosDao {
       .returns<FilaMazo[]>();
 
     if (error) {
+      this.logger.error(
+        `Error al leer mazos: ${error.code ?? 'sin-codigo'} ${error.message}`,
+      );
       throw new InternalServerErrorException('No se pudieron leer los mazos');
     }
     if (!mazos || mazos.length === 0) {

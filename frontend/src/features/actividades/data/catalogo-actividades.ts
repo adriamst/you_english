@@ -30,8 +30,8 @@ export const CATALOGO_ACTIVIDADES: Actividad[] = [
     descripcion:
       'Mira videos de tus canciones favoritas y escribe la letra mientras suenan para entrenar el oído y la ortografía.',
     icono: 'canciones',
-    href: null,
-    estado: 'proximamente',
+    href: '/canciones',
+    estado: 'disponible',
   },
   {
     id: 'mas',

@@ -28,6 +28,7 @@ export default async function LayoutProtegido({
   const enlaces: EnlaceNavegacion[] = [
     { href: '/dashboard', etiqueta: 'Actividades' },
     { href: '/tarjetas', etiqueta: 'Tarjetas' },
+    { href: '/canciones', etiqueta: 'Canciones' },
   ];
   if (await puedeVerConfiguraciones(sesion.tokenAcceso)) {
     enlaces.push({ href: '/configuraciones', etiqueta: 'Configuraciones' });

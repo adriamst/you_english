@@ -16,3 +16,12 @@ export type {
   TemaEjemplo,
   Tarjeta,
 } from './types/tarjetas';
+export type {
+  CancionPartida,
+  CancionResumen,
+  DificultadCancion,
+  LetraCancion,
+  LineaLetra,
+  PalabraLetra,
+  ResultadoCancion,
+} from './types/canciones';

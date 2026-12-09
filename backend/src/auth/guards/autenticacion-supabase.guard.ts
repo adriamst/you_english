@@ -9,9 +9,23 @@ import { Request } from 'express';
 import * as jose from 'jose';
 import { CargaUtilJwt } from '../interfaces/carga-util-jwt.interface';
 
+/**
+ * Valida el access token de Supabase Auth.
+ * - Tokens nuevos (ES256/RS256…): JWKS del proyecto.
+ * - Tokens legacy (HS256): SUPABASE_JWT_SECRET.
+ */
 @Injectable()
 export class AutenticacionSupabaseGuard implements CanActivate {
-  constructor(private readonly configService: ConfigService) {}
+  private readonly jwks: jose.JWTVerifyGetKey | null;
+
+  constructor(private readonly configService: ConfigService) {
+    const url = this.configService.get<string>('supabase.url')?.replace(/\/$/, '');
+    this.jwks = url
+      ? jose.createRemoteJWKSet(
+          new URL(`${url}/auth/v1/.well-known/jwks.json`),
+        )
+      : null;
+  }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context
@@ -22,17 +36,8 @@ export class AutenticacionSupabaseGuard implements CanActivate {
       throw new UnauthorizedException('Falta el token Bearer');
     }
 
-    const jwtSecret = this.configService.get<string>('supabase.jwtSecret');
-    if (!jwtSecret) {
-      throw new UnauthorizedException('JWT secret no configurado');
-    }
-
     try {
-      const secret = new TextEncoder().encode(jwtSecret);
-      const { payload } = await jose.jwtVerify(token, secret, {
-        algorithms: ['HS256'],
-      });
-
+      const payload = await this.verificarToken(token);
       const sub = payload.sub;
       if (!sub) {
         throw new UnauthorizedException('Sujeto del token inválido');
@@ -45,9 +50,43 @@ export class AutenticacionSupabaseGuard implements CanActivate {
         aud: typeof payload.aud === 'string' ? payload.aud : undefined,
       };
       return true;
-    } catch {
+    } catch (error) {
+      if (error instanceof UnauthorizedException) {
+        throw error;
+      }
       throw new UnauthorizedException('Token inválido o expirado');
     }
+  }
+
+  private async verificarToken(token: string): Promise<jose.JWTPayload> {
+    const cabecera = jose.decodeProtectedHeader(token);
+    const url = this.configService
+      .get<string>('supabase.url')
+      ?.replace(/\/$/, '');
+    const emisor = url ? `${url}/auth/v1` : undefined;
+
+    if (cabecera.alg === 'HS256') {
+      const jwtSecret = this.configService.get<string>('supabase.jwtSecret');
+      if (!jwtSecret) {
+        throw new UnauthorizedException('JWT secret no configurado');
+      }
+      const { payload } = await jose.jwtVerify(
+        token,
+        new TextEncoder().encode(jwtSecret),
+        { algorithms: ['HS256'] },
+      );
+      return payload;
+    }
+
+    if (!this.jwks) {
+      throw new UnauthorizedException('JWKS de Supabase no configurado');
+    }
+
+    const { payload } = await jose.jwtVerify(token, this.jwks, {
+      issuer: emisor,
+      audience: 'authenticated',
+    });
+    return payload;
   }
 
   private extraerBearer(request: Request): string | null {
